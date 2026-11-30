@@ -277,6 +277,49 @@ export default function ReviewTeamsPage() {
     setTimeout(() => setProfPasswordCopied(false), 2000);
   };
 
+  // Demo Environment Toggle State (only active on Demo / localhost)
+  const [isDemoEnvironment, setIsDemoEnvironment] = useState(false);
+  const [demoEnvEnabled, setDemoEnvEnabled] = useState(true);
+  const [loadingDemoEnv, setLoadingDemoEnv] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const host = window.location.hostname.toLowerCase();
+    const isDemo =
+      host.startsWith("demo.") ||
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      process.env.NEXT_PUBLIC_IS_DEMO === "true";
+    setIsDemoEnvironment(isDemo);
+
+    if (isDemo) {
+      axiosInstance
+        .get("/admin/demo-status")
+        .then((res) => {
+          const enabled = res.data?.data?.enabled;
+          if (typeof enabled === "boolean") setDemoEnvEnabled(enabled);
+        })
+        .catch((err) => {
+          console.error("Failed to fetch demo status:", err);
+        });
+    }
+  }, []);
+
+  const handleToggleDemoEnv = async () => {
+    if (loadingDemoEnv) return;
+    const nextState = !demoEnvEnabled;
+    setLoadingDemoEnv(true);
+    try {
+      const res = await axiosInstance.post("/admin/demo-status", { enabled: nextState });
+      const updated = res.data?.data?.enabled;
+      setDemoEnvEnabled(typeof updated === "boolean" ? updated : nextState);
+    } catch (err) {
+      console.error("Failed to update demo status:", err);
+    } finally {
+      setLoadingDemoEnv(false);
+    }
+  };
+
   // RM Session Code State
   const [rmSessionCode, setRmSessionCode] = useState("");
   const [newRmSessionCodeInput, setNewRmSessionCodeInput] = useState("");
@@ -847,32 +890,70 @@ export default function ReviewTeamsPage() {
             </div>
           )}
           rightContent={
-            <div className="flex flex-col items-end justify-start gap-[2px]">
-              <div
-                id="review-teams-desktop-nav-buttons"
-                className="flex items-center justify-end"
-              >
+            <div className="flex items-start gap-2 sm:gap-3">
+              {isDemoEnvironment && (
+                <div
+                  onClick={handleToggleDemoEnv}
+                  role="switch"
+                  aria-checked={demoEnvEnabled}
+                  aria-disabled={loadingDemoEnv}
+                  title={demoEnvEnabled ? "Demo Environment is LIVE (Click to Disable)" : "Demo Environment is OFF (Click to Enable)"}
+                  className={`flex items-center justify-center gap-3 bg-black border border-gray-700 hover:bg-gray-800 min-h-[38px] sm:min-h-[46px] px-4 sm:px-6 py-0 select-none transition-colors ${
+                    loadingDemoEnv ? "opacity-60 cursor-wait" : "cursor-pointer"
+                  }`}
+                  style={{ backgroundColor: "#000000" }}
+                >
+                  <span
+                    className={`h-2 w-2 rounded-full shrink-0 ${
+                      demoEnvEnabled
+                        ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.95)]"
+                        : "bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.95)]"
+                    }`}
+                  />
+                  <span className="text-[0.8rem] sm:text-[1rem] font-semibold tracking-wide uppercase text-yellow-500 whitespace-nowrap leading-none">
+                    DEMO ENVIRONMENT
+                  </span>
+                  <span
+                    className={`relative inline-flex h-4 w-8 shrink-0 items-center rounded-full border border-white/25 transition-colors duration-200 ${
+                      demoEnvEnabled ? "bg-emerald-600" : "bg-red-600"
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3 w-3 transform rounded-full bg-white shadow transition-transform duration-200 ${
+                        demoEnvEnabled ? "translate-x-4" : "translate-x-0.5"
+                      }`}
+                    />
+                  </span>
+                </div>
+              )}
+
+              <div className="flex flex-col items-end justify-start gap-[2px]">
+                <div
+                  id="review-teams-desktop-nav-buttons"
+                  className="flex items-center justify-end"
+                >
+                  <GameButton
+                    label={
+                      <>
+                        <span className="sm:hidden">BACK</span>
+                        <span className="hidden sm:inline">BACK TO ACTION</span>
+                      </>
+                    }
+                    onClick={() => router.push("/")}
+                    variant="nav"
+                    size="md"
+                    className="px-4 sm:px-8 py-0 !text-[0.9rem] sm:!text-[1.25rem] !font-semibold !whitespace-nowrap w-[140px] sm:w-[215px] cursor-pointer"
+                  />
+                </div>
                 <GameButton
-                  label={
-                    <>
-                      <span className="sm:hidden">BACK</span>
-                      <span className="hidden sm:inline">BACK TO ACTION</span>
-                    </>
-                  }
-                  onClick={() => router.push("/")}
+                  id="shared-btn-print"
+                  label="PRINT"
+                  onClick={() => { window.print(); }}
                   variant="nav"
-                  size="md"
-                  className="px-4 sm:px-8 py-0 !text-[0.9rem] sm:!text-[1.25rem] !font-semibold !whitespace-nowrap w-[140px] sm:w-[215px] cursor-pointer"
+                  size="sm"
+                  className="text-[10px] sm:text-[13px] px-4 py-0 leading-none !h-[22px] !min-h-[22px] w-[140px] sm:w-[215px] mt-[2px] cursor-pointer"
                 />
               </div>
-              <GameButton
-                id="shared-btn-print"
-                label="PRINT"
-                onClick={() => { window.print(); }}
-                variant="nav"
-                size="sm"
-                className="text-[10px] sm:text-[13px] px-4 py-0 leading-none !h-[22px] !min-h-[22px] w-[140px] sm:w-[215px] mt-[2px] cursor-pointer"
-              />
             </div>
           }
         />
