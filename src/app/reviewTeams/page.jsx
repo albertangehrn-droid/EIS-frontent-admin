@@ -898,7 +898,7 @@ export default function ReviewTeamsPage() {
                   role="switch"
                   aria-checked={demoEnvEnabled}
                   aria-disabled={loadingDemoEnv}
-                  title={demoEnvEnabled ? "Demo Environment is LIVE (Click to Disable)" : "Demo Environment is OFF (Click to Enable)"}
+                  title={demoEnvEnabled ? "UAT Environment is LIVE (Click to Disable)" : "UAT Environment is OFF (Click to Enable)"}
                   className={`flex items-center justify-center gap-3 bg-black border border-gray-700 hover:bg-gray-800 min-h-[38px] sm:min-h-[46px] px-4 sm:px-6 py-0 select-none transition-colors ${
                     loadingDemoEnv ? "opacity-60 cursor-wait" : "cursor-pointer"
                   }`}
@@ -912,7 +912,7 @@ export default function ReviewTeamsPage() {
                     }`}
                   />
                   <span className="text-[0.8rem] sm:text-[1rem] font-semibold tracking-wide uppercase text-yellow-500 whitespace-nowrap leading-none">
-                    DEMO ENVIRONMENT
+                  UAT ENVIRONMENT
                   </span>
                   <span
                     className={`relative inline-flex h-4 w-8 shrink-0 items-center rounded-full border border-white/25 transition-colors duration-200 ${
