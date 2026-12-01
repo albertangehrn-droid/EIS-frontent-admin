@@ -287,6 +287,7 @@ export default function ReviewTeamsPage() {
     const host = window.location.hostname.toLowerCase();
     const isDemo =
       host.startsWith("demo.") ||
+      host.startsWith("uat.") ||
       host === "localhost" ||
       host === "127.0.0.1" ||
       process.env.NEXT_PUBLIC_IS_DEMO === "true";
