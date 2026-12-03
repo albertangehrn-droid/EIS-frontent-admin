@@ -15,6 +15,33 @@ const SEG_AWARE_PCT = (AWARE_WIDTH / TOTAL_SEGMENT_WIDTH) * 100;
 const SEG_INTEREST_PCT = (INTEREST_WIDTH / TOTAL_SEGMENT_WIDTH) * 100;
 const SEG_EXPERIMENT_PCT = (EXPERIMENT_WIDTH / TOTAL_SEGMENT_WIDTH) * 100;
 
+const MANAGER_COLOR_MAP = {
+  1: '#D83438',
+  2: '#5B99FF',
+  3: '#5B99FF',
+  4: '#000000',
+  5: '#D98132',
+  6: '#13639D',
+  7: '#008749',
+  8: '#A90A7E',
+  9: '#000000',
+  10: '#000000',
+  11: '#000000',
+  12: '#D98132',
+  13: '#D98132',
+  14: '#D98132',
+  15: '#13639D',
+  16: '#13639D',
+  17: '#13639D',
+  18: '#008749',
+  19: '#008749',
+  20: '#008749',
+  21: '#008749',
+  22: '#A90A7E',
+  23: '#A90A7E',
+  24: '#A90A7E',
+};
+
 const MANAGER_DISPLAY_ORDER = [1, 3, 2, 4, 8, 13, 19, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 17, 18, 20, 21, 22, 23, 24];
 const MANAGER_ORDERED_NAMES = [
   'Emma Stuart',
@@ -341,7 +368,7 @@ export default function SnapshotModal({ sessionId, onClose }) {
                           const first = parts[0] || '';
                           const last = parts.slice(1).join(' ');
 
-                          const finalColor = player.color || '#000';
+                          const finalColor = MANAGER_COLOR_MAP[player.managerId] || player.color || '#000';
                           
                           const BACKEND_URL = (process.env.NEXT_PUBLIC_BACKEND_URL || '').replace(/\/$/, '');
                           const finalImage = player.image ? `${BACKEND_URL}${player.image}` : null;
